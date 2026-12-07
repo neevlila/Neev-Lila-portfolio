@@ -23,7 +23,7 @@ const certifications = [
   { name: "Cyber Security Job Simulation", org: "Deloitte / Forage", url: "https://www.theforage.com/completion-certificates/9PBTqmSxAf6zZTseP/E9pA6qsdbeyEkp3ti_9PBTqmSxAf6zZTseP_68d6c37f7ede33c1018bd655_1760721809188_completion_certificate.pdf" }
 ];
 
-const navigation = [{ href: "#work", label: "Work" }, { href: "#expertise", label: "Expertise" }, { href: "#about", label: "About" }, { href: "#credentials", label: "Credentials" }, { href: "/blog/", label: "Journal" }, { href: "#contact", label: "Contact" }];
+const navigation = [{ href: "#work", label: "Work" }, { href: "#expertise", label: "Expertise" }, { href: "#about", label: "About" }, { href: "#credentials", label: "Credentials" }, { href: "/blog/", label: "Journal" }, { href: "/tools/", label: "Tools" }, { href: "#contact", label: "Contact" }];
 
 export default function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
