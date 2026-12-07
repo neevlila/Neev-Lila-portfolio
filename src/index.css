@@ -294,3 +294,21 @@ input:-internal-autofill-selected {
   .v3-hero { padding-top: 66px; }
   .v3-hero-role { margin-top: 40px; }
 }
+
+/* Explore: native keyboard-accessible disclosure, independent of hero layout. */
+.v3-explore{position:relative;color:#c5ccdb;font-size:12px}
+.v3-explore summary{list-style:none;display:flex;align-items:center;gap:7px;cursor:pointer;font-weight:550;padding:12px 0}
+.v3-explore summary::-webkit-details-marker{display:none}
+.v3-explore summary:focus-visible,.v3-explore-panel a:focus-visible{outline:2px solid #a8c8ff;outline-offset:3px;border-radius:4px}
+.v3-explore[open] summary{color:#fff}
+.v3-explore-panel{position:absolute;right:0;top:100%;width:266px;background:#111b2c;border:1px solid #354762;border-radius:12px;padding:8px;box-shadow:0 18px 40px #0006;z-index:100}
+.v3-explore-panel a{display:block;padding:13px 14px;border-radius:7px;text-decoration:none}
+.v3-explore-panel a:hover{background:#1b2b43}
+.v3-explore-panel strong{display:block;color:#eff5ff;font-weight:650;font-size:13px}
+.v3-explore-panel small{display:block;color:#aabbd3;font-size:11px;line-height:1.5;margin-top:4px}
+@media(max-width:860px){
+  .v3-mobile-nav .v3-explore{font-size:14px;width:100%}
+  .v3-mobile-nav .v3-explore summary{justify-content:space-between;padding:15px 5px;border-bottom:1px solid #2c3b51}
+  .v3-mobile-nav .v3-explore-panel{position:static;width:100%;box-shadow:none;margin-top:8px}
+  .v3-mobile-nav .v3-explore-panel a{display:block;padding:12px;border-bottom:0}
+}
