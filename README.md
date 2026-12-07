@@ -23,7 +23,7 @@ This is the source code for [Neev Lila's portfolio](https://neevlila.vercel.app/
 | Section | Purpose |
 | --- | --- |
 | **Hero** | Introduce the builder and establish a clear visual direction |
-| **Selected work** | VECTALIS, Face Mark, TexSetu, Krishi Mitra and Sustainability Analyzer |
+| **Selected work** | VECTALIS, Face Mark, J.A.R.V.I.S., Krishi Mitra and Sustainability Analyzer |
 | **Expertise** | Interface engineering, backend/cloud and AI/data work |
 | **About** | Education and personal engineering approach |
 | **Credentials** | Selected verifiable learning and simulations |
