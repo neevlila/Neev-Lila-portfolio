@@ -271,11 +271,11 @@ input:-internal-autofill-selected {
 .v3-contact-shell{padding-block:110px 35px;background:linear-gradient(180deg,#14223a,#0b111c);border-top:1px solid #364962}
 .v3-contact-heading{max-width:1000px}
 .v3-contact-intro{color:#aebfd4;font-size:18px;line-height:1.7;margin:25px 0 18px}
-.portfolio-v3 #contact{background:transparent;padding-top:45px;padding-bottom:90px}
-.portfolio-v3 #contact h2{font-size:25px;letter-spacing:-.04em}
-.portfolio-v3 #contact .bg-secondary{background:#142136}
-.portfolio-v3 #contact .bg-background{background:#0b1424}
-.portfolio-v3 #contact input,.portfolio-v3 #contact textarea{color:white}
+.portfolio-v3 #contact-form{background:transparent;padding-top:45px;padding-bottom:90px}
+.portfolio-v3 #contact-form h2{font-size:25px;letter-spacing:-.04em}
+.portfolio-v3 #contact-form .bg-secondary{background:#142136}
+.portfolio-v3 #contact-form .bg-background{background:#0b1424}
+.portfolio-v3 #contact-form input,.portfolio-v3 #contact-form textarea{color:white}
 .v3-footer{background:#090d14;border-top:1px solid #2b394e}
 .v3-footer-top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #29364a;padding:54px 0 36px}
 .v3-footer-wordmark{font-weight:800;font-size:clamp(30px,5vw,59px);letter-spacing:-.065em}
