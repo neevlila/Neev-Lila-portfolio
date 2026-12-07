@@ -37,6 +37,7 @@ The former **Journey** timeline has been removed. The site uses in-repository CS
 - Mobile-first responsive layout with a keyboard-accessible navigation menu, semantic headings and skip link.
 - Respect for `prefers-reduced-motion` and visible keyboard focus indicators.
 - Contact form uses React Hook Form, Zod and Web3Forms, isolated into a lazy-loaded chunk.
+- AI concepts and tools: LangChain, LangGraph and retrieval-augmented generation (RAG) knowledge, alongside LLM integrations and existing project work.
 - SEO: canonical URL, meta description, Open Graph and Twitter cards, Person JSON-LD, robots.txt and Google Search Console verification.
 
 ## Running locally
