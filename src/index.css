@@ -291,6 +291,6 @@ input:-internal-autofill-selected {
 
 /* Desktop-only hero rhythm: keep existing mobile and tablet layouts unchanged. */
 @media (min-width: 861px) {
-  .v3-hero { padding-top: 76px; }
-  .v3-hero-role { margin-top: 44px; }
+  .v3-hero { padding-top: 66px; }
+  .v3-hero-role { margin-top: 40px; }
 }
