@@ -192,8 +192,6 @@ Interested in the implementation, an internship or a collaboration? Reach out th
 
 <div align="center">
 
-<img src="assets/readme-banner.svg" alt="" width="100%" />
-
-<sub>Designed with intention. Built to ship.</sub>
+<sub>Design. Engineer. Ship. &nbsp;·&nbsp; © Neev Lila</sub>
 
 </div>
