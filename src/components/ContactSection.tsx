@@ -183,7 +183,7 @@ const ContactSection = () => {
   };
 
   return (
-    <section id="contact" className="py-20 lg:py-32 bg-background">
+    <section id="contact-form" className="py-20 lg:py-32 bg-background">
       <div className="container mx-auto px-6">
         <div className="grid lg:grid-cols-5 gap-12 lg:gap-16 items-start max-w-6xl mx-auto">
           {/* Left Column */}
