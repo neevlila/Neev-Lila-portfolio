@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {csvParse,profile,costs,metrics} from '../public/toolkit.mjs';
+assert.deepEqual(csvParse('a,b\r\n"x,y","a""b"\r\n'),[['a','b'],['x,y','a"b']]);
+assert.deepEqual(csvParse('a,b\n"x\ny",'),[['a','b'],['x\ny','']]);
+assert.throws(()=>csvParse('a\n"open'));
+assert.throws(()=>csvParse('a\n"x"oops'));
+assert.throws(()=>profile('a,b\n1'));
+assert.throws(()=>profile('a,a\n1,2'));
+const p=profile('a,b\n2,x\n2,x\n4,\n');assert.equal(p.rows,3);assert.equal(p.duplicates,1);assert.equal(p.fields[1].missing,1);assert.equal(p.fields[0].mean,8/3);
+assert.deepEqual(costs(1000,500,1000,2,4),{input:2,output:2,total:4});
+assert.throws(()=>costs(-1,0,1,2,3));
+assert.equal(metrics(8,9,1,2).accuracy,.85);assert.equal(metrics(0,0,0,0).f1,null);assert.throws(()=>metrics(1.5,0,0,0));
+console.log('Developer tools: all assertions passed');

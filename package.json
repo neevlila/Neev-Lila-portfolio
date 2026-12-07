@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/build-journal.mjs",
+    "build": "node scripts/test-toolkit.mjs && vite build && node scripts/build-journal.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:tools": "node scripts/test-toolkit.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

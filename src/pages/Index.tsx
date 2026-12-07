@@ -23,8 +23,16 @@ const certifications = [
   { name: "Cyber Security Job Simulation", org: "Deloitte / Forage", url: "https://www.theforage.com/completion-certificates/9PBTqmSxAf6zZTseP/E9pA6qsdbeyEkp3ti_9PBTqmSxAf6zZTseP_68d6c37f7ede33c1018bd655_1760721809188_completion_certificate.pdf" }
 ];
 
-const navigation = [{ href: "#work", label: "Work" }, { href: "#expertise", label: "Expertise" }, { href: "#about", label: "About" }, { href: "#credentials", label: "Credentials" }, { href: "/blog/", label: "Journal" }, { href: "#contact", label: "Contact" }];
+const navigation = [{ href: "#work", label: "Work" }, { href: "#expertise", label: "Expertise" }, { href: "#about", label: "About" }, { href: "#credentials", label: "Credentials" }, { href: "#contact", label: "Contact" }];
 
+const exploreLinks = [
+  { href: "/blog/", label: "Engineering Journal", description: "Technical articles and lessons" },
+  { href: "/tools/", label: "Developer Tools", description: "Free browser-based utilities" },
+  { href: "/lab/", label: "Engineering Lab", description: "Experiments and resources" }
+];
+function ExploreNav() {
+  return <details className="v3-explore" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}><summary>Explore <span aria-hidden="true">⌄</span></summary><div className="v3-explore-panel">{exploreLinks.map(item => <a key={item.href} href={item.href}><strong>{item.label}</strong><small>{item.description}</small></a>)}</div></details>;
+}
 export default function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -34,11 +42,11 @@ export default function Index() {
       <header className="v3-header">
         <div className="v3-frame v3-header-inner">
           <a className="v3-brand" href="#top" aria-label="Neev Lila, top of page"><span className="v3-brand-mark">N<span>.</span></span><span className="v3-brand-name">NEEV LILA<small>BUILD / DESIGN / SHIP</small></span></a>
-          <nav aria-label="Main navigation" className="v3-nav">{navigation.map(item => <a key={item.href} href={item.href}>{item.label}</a>)}</nav>
+          <nav aria-label="Main navigation" className="v3-nav">{navigation.map(item => <a key={item.href} href={item.href}>{item.label}</a>)}<ExploreNav /></nav>
           <a className="v3-header-contact" href="mailto:nneev223@gmail.com">Let's talk <ArrowUpRight size={16} aria-hidden="true" /></a>
           <button type="button" className="v3-menu-button" onClick={() => setMenuOpen(v => !v)} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-controls="v3-mobile-nav" aria-expanded={menuOpen}>{menuOpen ? <X size={23} /> : <Menu size={23} />}</button>
         </div>
-        {menuOpen && <nav id="v3-mobile-nav" aria-label="Mobile navigation" className="v3-mobile-nav">{navigation.map(item => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}<ArrowUpRight size={17} aria-hidden="true"/></a>)}</nav>}
+        {menuOpen && <nav id="v3-mobile-nav" aria-label="Mobile navigation" className="v3-mobile-nav">{navigation.map(item => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}<ArrowUpRight size={17} aria-hidden="true"/></a>)}<ExploreNav /></nav>}
       </header>
 
       <main id="main">
@@ -86,7 +94,7 @@ export default function Index() {
 
         <div className="v3-contact-shell" id="contact"><div className="v3-frame"><p className="v3-label">05 / LET'S BUILD SOMETHING</p><h2 className="v3-contact-heading">Have a problem worth <em>solving?</em></h2><p className="v3-contact-intro">Good projects start with an honest conversation. Tell me what you're working on.</p></div><Suspense fallback={<div className="v3-contact-loading" role="status">Loading contact form…</div>}><ContactSection /></Suspense></div>
       </main>
-      <footer className="v3-footer"><div className="v3-frame"><div className="v3-footer-top"><a href="#top" className="v3-footer-wordmark">NEEV LILA<span>.</span></a><a href="/blog/">ENGINEERING JOURNAL ↗</a></div><div className="v3-footer-bottom"><span>© {new Date().getFullYear()} NEEV LILA · BUILT WITH INTENTION.</span><div><a href="https://github.com/neevlila" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><Github size={18}/></a><a href="https://www.linkedin.com/in/neevlila/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><Linkedin size={18}/></a><a href="mailto:nneev223@gmail.com" aria-label="Email"><Mail size={18}/></a></div></div></div></footer>
+      <footer className="v3-footer"><div className="v3-frame"><div className="v3-footer-top"><a href="#top" className="v3-footer-wordmark">NEEV LILA<span>.</span></a><a href="/explore/">EXPLORE RESOURCES ↗</a></div><div className="v3-footer-bottom"><span>© {new Date().getFullYear()} NEEV LILA · BUILT WITH INTENTION.</span><div><a href="https://github.com/neevlila" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><Github size={18}/></a><a href="https://www.linkedin.com/in/neevlila/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><Linkedin size={18}/></a><a href="mailto:nneev223@gmail.com" aria-label="Email"><Mail size={18}/></a></div></div></div></footer>
     </div>
   );
 }
