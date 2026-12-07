@@ -14,7 +14,7 @@ const projects = [
 const skills = [
   { icon: Code2, eyebrow: "01 / EXPERIENCE", name: "Interfaces & interaction", detail: "React, TypeScript, Tailwind CSS, Vite, component systems, responsive design and accessible UI." },
   { icon: Database, eyebrow: "02 / SYSTEMS", name: "Backend & cloud", detail: "Python, Flask, FastAPI, REST APIs, PostgreSQL, SQLite, Supabase and serverless deployments." },
-  { icon: BrainCircuit, eyebrow: "03 / INTELLIGENCE", name: "AI & data", detail: "LLM integration, prompt architecture, DuckDB, OpenCV, scikit-learn and reliable API workflows." }
+  { icon: BrainCircuit, eyebrow: "03 / INTELLIGENCE", name: "AI & data", detail: "LLM integration, LangChain, LangGraph, retrieval-augmented generation (RAG), prompt architecture, DuckDB, OpenCV and scikit-learn." }
 ];
 
 const certifications = [
