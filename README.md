@@ -31,6 +31,15 @@ This is the source code for [Neev Lila's portfolio](https://neevlila.vercel.app/
 
 The former **Journey** timeline has been removed. The site uses in-repository CSS visuals instead of third-party animated hero assets.
 
+## Selected technical skills
+
+**Frontend:** React, TypeScript, JavaScript, Tailwind CSS, responsive design.  
+**Backend and data:** Python, REST APIs, Flask, FastAPI, PostgreSQL, MongoDB, Supabase.  
+**AI:** Generative AI, LLM APIs, LangChain, LangGraph, RAG, prompt engineering, DuckDB, OpenCV.  
+**Engineering workflow:** Git, GitHub, Linux, Vercel, Cloudflare, Netlify.
+
+The selection prioritizes skills relevant to frontend, full-stack, backend and AI application roles. Other tools are intentionally not listed as core strengths.
+
 ## Engineering
 
 - React 18, TypeScript, Vite, Tailwind CSS, Lucide and shadcn/ui primitives.
