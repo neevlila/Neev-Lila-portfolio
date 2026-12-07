@@ -1,0 +1,59 @@
+{
+  "slug": "ai-plans-browser-computes",
+  "title": "AI plans, browser computes: designing VECTALIS for reliable analytics",
+  "description": "How VECTALIS separates LLM dashboard planning from deterministic SQL calculations using DuckDB-WASM, Web Workers and serverless functions.",
+  "published": "2026-12-08",
+  "category": "Architecture",
+  "sections": [
+    {
+      "heading": "The problem: a plausible answer is not a calculation",
+      "paragraphs": [
+        "When an AI dashboard generator receives a spreadsheet, asking a language model to produce both the layout and the numerical results couples two different jobs. A model can suggest a useful visualization, but an aggregation needs a repeatable computation. A chart that looks convincing is not evidence that its underlying values are correct.",
+        "VECTALIS is a browser-first business intelligence project that separates those responsibilities. Its architecture documentation describes a model-generated dashboard specification and a deterministic SQL engine that executes the requested analytics."
+      ]
+    },
+    {
+      "heading": "How the architecture separates responsibilities",
+      "paragraphs": [
+        "The React interface handles the workspace and visualization. A Web Worker handles ingestion and analytical computation using DuckDB-WASM. Serverless TypeScript endpoints receive prompts and schema information and return structured dashboard plans. Apache ECharts renders the resulting data. Supabase provides authentication and persistent storage where required.",
+        "A typical flow is: import a dataset, inspect its schema, request a dashboard plan, validate the returned structure, execute the requested aggregations in the worker, then render the computed results. The model proposes what to calculate; it does not supply the final numerical values."
+      ]
+    },
+    {
+      "heading": "Why structured plans matter",
+      "paragraphs": [
+        "A dashboard plan is an interface contract, not an unrestricted instruction to execute arbitrary code. The project documents Zod validation of dashboard specifications and fallback planning when provider requests fail. Schema validation is necessary but not sufficient: the execution layer must also verify column names, allowed operations and resource limits.",
+        "For example, a model might recommend monthly revenue grouped by date. A deterministic query can then calculate the sum from the actual dataset. The following SQL illustrates that idea; it is not a verbatim extract from VECTALIS."
+      ],
+      "code": "SELECT date_trunc('month', order_date) AS month,\\n       SUM(revenue) AS total_revenue\\nFROM orders\\nGROUP BY 1\\nORDER BY 1;"
+    },
+    {
+      "heading": "The browser is a useful compute boundary",
+      "paragraphs": [
+        "Running analytics in a worker can keep expensive parsing and query execution off the interface thread. It also avoids requiring a dedicated always-running analytics server for every interaction. That does not mean browser execution is free: large files consume memory, processing time and battery. Dataset limits, cancellation and testing on slower devices remain important.",
+        "Browser computation also does not automatically make an entire system private. VECTALIS uses serverless AI endpoints and optional cloud persistence. Review what metadata, sample statistics and files leave the device before processing sensitive information."
+      ]
+    },
+    {
+      "heading": "What to test before trusting a dashboard",
+      "paragraphs": [
+        "Use a small fixture with known totals and compare the SQL result to a manually calculated answer. Test nulls, duplicated rows, date parsing, invalid columns, empty datasets and provider failures. Compare the chart labels with the computed result rather than relying on visual appearance.",
+        "The broader lesson is to use generative AI for interpretation and planning, and ordinary deterministic software for work that must be reproducible. This is a useful design boundary even outside business intelligence."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "label": "VECTALIS architecture documentation",
+      "url": "https://github.com/neevlila/Vectalis/blob/main/docs/ARCHITECTURE.md"
+    },
+    {
+      "label": "VECTALIS source repository",
+      "url": "https://github.com/neevlila/Vectalis"
+    },
+    {
+      "label": "Live application",
+      "url": "https://vectalis.vercel.app/"
+    }
+  ]
+}
