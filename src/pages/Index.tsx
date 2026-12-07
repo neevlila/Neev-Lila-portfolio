@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, Github, Linkedin, Mail, Menu, X, MapPin, Code2, Database, BrainCircuit, GraduationCap, ExternalLink, Sparkles, Layers3, Terminal, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Github, Linkedin, Mail, Menu, X, MapPin, Code2, Database, BrainCircuit, GraduationCap } from "lucide-react";
 import ContactSection from "@/components/ContactSection";
 import portrait from "@/assets/neev.jpg";
 
