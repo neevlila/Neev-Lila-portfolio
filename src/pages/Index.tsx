@@ -33,6 +33,22 @@ const exploreLinks = [
 function ExploreNav() {
   return <details className="v3-explore" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}><summary>Explore <span aria-hidden="true">⌄</span></summary><div className="v3-explore-panel">{exploreLinks.map(item => <a key={item.href} href={item.href}><strong>{item.label}</strong><small>{item.description}</small></a>)}</div></details>;
 }
+const projectPosters: Record<string, string> = {
+  "01": "https://i.ibb.co/S7rNhBxY/Chat-GPT-Image-Dec-8-2026-05-43-34-AM-1.png",
+  "04": "https://i.ibb.co/WvZt3h7j/Chat-GPT-Image-Dec-8-2026-05-43-37-AM-4.png",
+  "05": "https://i.ibb.co/Ppq6xPC/Chat-GPT-Image-Dec-8-2026-05-43-38-AM-5.png"
+};
+function ProjectVisual({project}: {project: (typeof projects)[number]}) {
+  const [failed, setFailed] = useState(false);
+  const poster = projectPosters[project.number];
+  if (poster && !failed) return (
+    <div className="v3-project-visual v3-project-poster">
+      <img src={poster} alt={project.name + " concept illustration"} width={1648} height={928} loading="lazy" decoding="async" onError={() => setFailed(true)} />
+      <span className="v3-poster-caption">CONCEPT VISUAL</span>
+    </div>
+  );
+  return <div className="v3-project-visual" aria-hidden="true"><span className="v3-project-visual-label">{project.visualLabel}</span><span className="v3-project-glyph">{project.symbol}</span><span className="v3-project-visual-index">{project.number} / 05</span><div className="v3-project-visual-orbit"/></div>;
+}
 export default function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -78,7 +94,7 @@ export default function Index() {
           <div className="v3-project-grid">
             {projects.map((project, index) => (
               <article key={project.name} className={"v3-project v3-project-" + project.tone + (index === 0 ? " v3-project-featured" : "")}>
-                <div className="v3-project-visual" aria-hidden="true"><span className="v3-project-visual-label">{project.visualLabel}</span><span className="v3-project-glyph">{project.symbol}</span><span className="v3-project-visual-index">{project.number} / 05</span><div className="v3-project-visual-orbit"/></div>
+                <ProjectVisual project={project} />
                 <div className="v3-project-copy"><div className="v3-project-meta"><span>{project.type}</span><span>{project.number}</span></div><h3>{project.name}</h3><h4>{project.headline}</h4><p>{project.description}</p><div className="v3-tags">{project.technology.map(tag => <span key={tag}>{tag}</span>)}</div><div className="v3-project-links">{project.live && <a href={project.live} target="_blank" rel="noopener noreferrer">View project <ArrowUpRight size={16} aria-hidden="true"/></a>}<a href={project.source} target="_blank" rel="noopener noreferrer">Source <Github size={16} aria-hidden="true"/></a></div></div>
               </article>
             ))}
