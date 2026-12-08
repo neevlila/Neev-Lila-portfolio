@@ -312,3 +312,11 @@ input:-internal-autofill-selected {
   .v3-mobile-nav .v3-explore-panel{position:static;width:100%;box-shadow:none;margin-top:8px}
   .v3-mobile-nav .v3-explore-panel a{display:block;padding:12px;border-bottom:0}
 }
+
+/* Project concept posters: retain the full artwork and existing card dimensions. */
+.v3-project-poster{background:#080f1c!important}
+.v3-project-poster:before{display:none}
+.v3-project-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block;transition:transform .4s ease}
+.v3-project:hover .v3-project-poster img{transform:scale(1.015)}
+.v3-poster-caption{position:absolute;right:10px;bottom:10px;padding:5px 8px;background:#080f1ce6;color:#d5e3f8;border:1px solid #41516b;border-radius:4px;font-size:9px;letter-spacing:.08em;z-index:2}
+@media(prefers-reduced-motion:reduce){.v3-project-poster img{transition:none}.v3-project:hover .v3-project-poster img{transform:none}}
