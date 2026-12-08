@@ -320,3 +320,12 @@ input:-internal-autofill-selected {
 .v3-project:hover .v3-project-poster img{transform:scale(1.015)}
 .v3-poster-caption{position:absolute;right:10px;bottom:10px;padding:5px 8px;background:#080f1ce6;color:#d5e3f8;border:1px solid #41516b;border-radius:4px;font-size:9px;letter-spacing:.08em;z-index:2}
 @media(prefers-reduced-motion:reduce){.v3-project-poster img{transition:none}.v3-project:hover .v3-project-poster img{transform:none}}
+
+/* Seamless focus marquee; identical groups include trailing spacing. */
+.v3-marquee-inner{width:max-content;min-width:0;justify-content:flex-start;gap:0;padding:0;animation:v3-focus-scroll 32s linear infinite;will-change:transform}
+.v3-marquee-group{display:flex;flex-shrink:0;align-items:center;justify-content:space-around;min-width:100vw;gap:38px;padding-right:38px;white-space:nowrap}
+.v3-marquee-item{display:flex;align-items:center;gap:38px;flex-shrink:0}
+@keyframes v3-focus-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.v3-marquee:hover .v3-marquee-inner,.v3-marquee:focus-within .v3-marquee-inner{animation-play-state:paused}
+@media(max-width:620px){.v3-marquee-group{gap:30px;padding-right:30px}.v3-marquee-item{gap:30px}.v3-marquee-inner{animation-duration:25s}}
+@media(prefers-reduced-motion:reduce){.v3-marquee-inner{animation:none!important;transform:none;will-change:auto;width:100%}.v3-marquee-group{min-width:0;flex-wrap:wrap;justify-content:center;gap:12px 20px;padding:12px 18px;width:100%;white-space:normal}.v3-marquee-item{gap:12px;flex-shrink:1}.v3-marquee-group[aria-hidden="true"]{display:none}}
