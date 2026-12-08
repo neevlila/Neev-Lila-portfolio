@@ -35,6 +35,8 @@ function ExploreNav() {
 }
 const projectPosters: Record<string, string> = {
   "01": "https://i.ibb.co/S7rNhBxY/Chat-GPT-Image-Dec-8-2026-05-43-34-AM-1.png",
+  "02": "https://i.ibb.co/v46Gv3pS/Chat-GPT-Image-Dec-8-2026-05-43-35-AM-2.png",
+  "03": "https://i.ibb.co/fzPGR9Fx/Chat-GPT-Image-Dec-8-2026-05-43-36-AM-3.png",
   "04": "https://i.ibb.co/WvZt3h7j/Chat-GPT-Image-Dec-8-2026-05-43-37-AM-4.png",
   "05": "https://i.ibb.co/Ppq6xPC/Chat-GPT-Image-Dec-8-2026-05-43-38-AM-5.png"
 };
