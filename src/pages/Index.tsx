@@ -89,7 +89,13 @@ export default function Index() {
           <a className="v3-scroll-indicator" href="#work"><span>SCROLL TO EXPLORE</span><ArrowDown size={17} aria-hidden="true"/></a>
         </section>
 
-        <div className="v3-marquee" aria-label="Areas of focus"><div className="v3-marquee-inner"><span>PRODUCT THINKING</span><b>✳</b><span>FRONTEND ENGINEERING</span><b>✳</b><span>AI SYSTEMS</span><b>✳</b><span>DATA EXPERIENCES</span><b>✳</b><span>COMPUTER VISION</span></div></div>
+        <div className="v3-marquee" aria-label="Areas of focus">
+          <div className="v3-marquee-inner">
+            {[0, 1].map(copy => <div key={copy} className="v3-marquee-group" aria-hidden={copy === 1}>
+              {["PRODUCT THINKING", "FRONTEND ENGINEERING", "AI SYSTEMS", "DATA EXPERIENCES", "COMPUTER VISION"].map(label => <span className="v3-marquee-item" key={label}><span>{label}</span><b aria-hidden="true">✳</b></span>)}
+            </div>)}
+          </div>
+        </div>
 
         <section id="work" className="v3-section v3-frame" aria-labelledby="work-heading">
           <div className="v3-section-intro"><p className="v3-label">01 / SELECTED WORK</p><div className="v3-section-title-row"><h2 id="work-heading">Ideas, <em>made real.</em></h2><p>Not just concepts. Projects that connect product decisions, engineering, design and deployment.</p></div></div>
