@@ -1,0 +1,75 @@
+{
+  "slug": "sqlite-idempotent-attendance",
+  "title": "Preventing duplicate attendance records with SQLite: lessons from Face Mark",
+  "description": "Why a fast in-memory cache is not enough to prevent duplicate writes, and how a composite uniqueness constraint makes repeated attendance events safer.",
+  "published": "2026-12-13",
+  "category": "Database Engineering",
+  "sections": [
+    {
+      "heading": "A video frame is not a business event",
+      "paragraphs": [
+        "A webcam can recognize the same enrolled person repeatedly while they remain in view. Recording every successful prediction would inflate attendance counts. Face Mark separates recognition from the decision to persist a daily attendance record. The useful invariant is one record per student per attendance date, not one record per camera frame.",
+        "This article examines the repository implementation at the linked revision. It is a database design discussion, not a claim about recognition accuracy or a new performance benchmark."
+      ]
+    },
+    {
+      "heading": "Use a cache to avoid unnecessary work",
+      "paragraphs": [
+        "AttendanceService keeps a set of student identifiers already marked for the current local date. On a date change it clears the set. On a cache miss it asks AttendanceModel whether a record already exists, then caches positive results. After a successful write it also adds the student to the set.",
+        "This avoids repeated attendance-existence queries for known students. It does not eliminate all database access during frame processing. The service also computes a cooldown flag, but the inspected implementation does not use that flag to gate writes. Its lock protects the recent-recognition buffer, not the entire check-and-insert sequence."
+      ]
+    },
+    {
+      "heading": "Put the invariant in the database",
+      "paragraphs": [
+        "The attendance table declares both student_id and attendance_date as non-null and applies the composite constraint below. This is the durable protection when a process restarts, a cache is stale or two callers attempt to record the same student on the same date.",
+        "AttendanceModel.mark_present checks that the student exists, looks for an existing attendance row, and then attempts a parameterized INSERT. The pre-check can return the original attendance time, but two callers may both observe no row before either inserts. The uniqueness constraint prevents both inserts from succeeding."
+      ],
+      "code": "-- Constraint from Face Mark's attendance table\nUNIQUE(student_id, attendance_date)"
+    },
+    {
+      "heading": "Make retries return an explicit outcome",
+      "paragraphs": [
+        "The current model catches insertion exceptions and returns an error status. A uniqueness conflict arising between the pre-check and insert is therefore not necessarily returned as already_marked. The service can also display an already-recorded overlay for other unsuccessful outcomes. That is a useful distinction between database integrity and reliable user feedback.",
+        "A possible improvement, not the current Face Mark implementation, is to use a targeted SQLite UPSERT with DO NOTHING. Inspect the affected row count, then read the existing record when no row was inserted. Handle lock contention, foreign-key violations and other errors separately. Commit before reporting success."
+      ],
+      "code": "INSERT INTO attendance\n  (student_id, attendance_date, attendance_time)\nVALUES (?, ?, ?)\nON CONFLICT(student_id, attendance_date) DO NOTHING;"
+    },
+    {
+      "heading": "Test the rule without a webcam",
+      "paragraphs": [
+        "Use a temporary SQLite database and a synthetic enrolled student. Insert the same student and date twice, assert that the count remains one, and check that a different date is accepted. Repeat with two independent connections and a synchronized start; allow for SQLite busy errors and verify that a bounded retry still preserves the invariant.",
+        "Also test a restart, a midnight boundary, and deletion or correction of an attendance row while the cache is warm. A stale positive cache can suppress a legitimate replacement record. These are proposed regression tests, not tests claimed to have been executed in this article. The existing repository database test file checks schema and seed data."
+      ]
+    },
+    {
+      "heading": "Choose the correct business key",
+      "paragraphs": [
+        "One row per student per day is appropriate only when daily presence is the intended rule. A timetable-based system might instead require a session identifier in the unique key. Define the institution's timezone explicitly rather than relying on the host clock, especially when deploying across machines.",
+        "Duplicate protection does not establish that a recognition is correct. Biometric deployments also need consent, access controls, retention rules, threshold evaluation and a manual correction path. The transferable lesson is to make the database enforce the business invariant and use caches only as an optimization."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "label": "Face Mark attendance schema",
+      "url": "https://github.com/neevlila/Face-Recognition-Attendence-System/blob/019b2a4737d7132ca66583cb8f2e4a68969b270c/app/database/schema.py"
+    },
+    {
+      "label": "AttendanceModel implementation",
+      "url": "https://github.com/neevlila/Face-Recognition-Attendence-System/blob/019b2a4737d7132ca66583cb8f2e4a68969b270c/app/database/models.py"
+    },
+    {
+      "label": "Live attendance service",
+      "url": "https://github.com/neevlila/Face-Recognition-Attendence-System/blob/019b2a4737d7132ca66583cb8f2e4a68969b270c/app/services/attendance_service.py"
+    },
+    {
+      "label": "Existing database tests",
+      "url": "https://github.com/neevlila/Face-Recognition-Attendence-System/blob/019b2a4737d7132ca66583cb8f2e4a68969b270c/tests/test_database.py"
+    },
+    {
+      "label": "SQLite UPSERT documentation",
+      "url": "https://www.sqlite.org/lang_upsert.html"
+    }
+  ]
+}
