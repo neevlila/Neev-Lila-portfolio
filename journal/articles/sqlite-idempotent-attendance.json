@@ -2,7 +2,7 @@
   "slug": "sqlite-idempotent-attendance",
   "title": "Preventing duplicate attendance records with SQLite: lessons from Face Mark",
   "description": "Why a fast in-memory cache is not enough to prevent duplicate writes, and how a composite uniqueness constraint makes repeated attendance events safer.",
-  "published": "2026-12-13",
+  "published": "2026-12-18",
   "category": "Database Engineering",
   "sections": [
     {
