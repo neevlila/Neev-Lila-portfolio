@@ -1,0 +1,83 @@
+{
+  "slug": "llm-token-cost-carbon-estimates",
+  "title": "Estimating LLM token costs and carbon emissions without misleading users",
+  "description": "Lessons from Sustainable Token Analyzer: count tokens accurately, separate assumptions from measurements, and account for the cost of prompt optimization itself.",
+  "published": "2026-12-23",
+  "category": "AI Engineering",
+  "sections": [
+    {
+      "heading": "What the calculator actually measures",
+      "paragraphs": [
+        "Sustainable Token Analyzer compares an original prompt with a shorter version. Its browser analysis engine and Netlify function estimate token count, input cost, electricity consumption and carbon footprint. Those estimates are useful for exploring trade-offs, but the inspected code does not meter GPU electricity or read an actual API invoice.",
+        "The distinction matters because the same reduction in characters can produce different results across languages, tokenizers and models. This article examines a pinned repository revision and separates its existing behavior from proposed improvements. The worked examples are illustrative calculations, not measured project results."
+      ]
+    },
+    {
+      "heading": "Four characters per token is a shortcut",
+      "paragraphs": [
+        "Both implementations estimate tokens by dividing JavaScript string length by four and rounding up. The browser also clamps the result to at least one token. This is fast, but string length counts UTF-16 code units, not model tokens. Code, numbers, non-English text and emoji can make the approximation especially unreliable.",
+        "For a chosen model, a better offline estimate uses its matching tokenizer and counts the encoded token IDs. Include the actual chat template and system messages when estimating a complete request. For executed requests, record the provider's reported usage when available. NVIDIA NIM documents response usage fields for prompt and completion tokens. The inspected Netlify handler reads the response text but does not retain those usage fields."
+      ],
+      "code": "// Current browser estimation rule\nMath.max(1, Math.ceil(text.length / 4))"
+    },
+    {
+      "heading": "Keep assumptions visible in cost and energy estimates",
+      "paragraphs": [
+        "The code uses fixed coefficients: USD 0.0004 and 0.0003 kWh per 1,000 estimated input tokens, and 0.386 kg of CO2 per kWh. For example, reducing 1,000 estimated tokens to 600 produces a modeled saving of USD 0.00016, 0.00012 kWh (0.12 Wh) and 0.00004632 kg of CO2 (about 0.046 g). These values follow the code's assumptions, not a hardware measurement or a verified current API price.",
+        "Because all three formulas are proportional to the same token count, their savings percentages are identical. This is not independent evidence of cost, energy and emissions improvements. Real API pricing can distinguish input, output, cached input and batch processing, while electricity per token depends on the model, hardware, batching, sequence lengths and utilization.",
+        "Treat the energy coefficient as an editable scenario assumption rather than a universal constant. For an electricity-related emissions estimate, match the factor to the deployment location, time and reporting boundary when available. The GHG Protocol guidance explains why regional grid factors and supplier-specific factors are distinct. Do not label this simplified calculation a complete lifecycle footprint."
+      ],
+      "code": "// Example using the repository's fixed coefficients\nsavedTokens = 1000 - 600\ncostUSD = savedTokens / 1000 * 0.0004\nenergyKWh = savedTokens / 1000 * 0.0003\ncarbonKg = energyKWh * 0.386"
+    },
+    {
+      "heading": "The optimizer has a cost too",
+      "paragraphs": [
+        "The serverless function attempts to rewrite a prompt using a hosted Qwen model through NVIDIA's API when configured. If that request is unavailable or unsuccessful, it applies a rule-based fallback. The browser also provides a local rule-based optimizer. Neither path proves that the rewritten prompt preserves every requirement.",
+        "The AI rewrite includes its own system instruction, the original prompt and generated output. That additional request may cost more than the downstream savings from a single short prompt. The reported savings compare the two prompt lengths and omit this extra inference. A fair comparison includes the entire workload, including retry requests and any quality failures.",
+        "Suppose shortening a reusable prompt saves USD 0.00016 per downstream call, and a one-time optimization costs USD 0.002. With everything else held equal, at least 13 successful uses are needed to offset that cost. These are selected example numbers, not measured provider rates. If the optimization runs before every request, compare savings against its per-request cost instead."
+      ],
+      "code": "netCostSavings = numberOfUses * savingsPerUse - optimizationCost"
+    },
+    {
+      "heading": "Make browser and server results consistent",
+      "paragraphs": [
+        "The browser assigns a medium sustainability score at a 12 percent token reduction, while the Netlify function uses 15 percent. Both use 35 percent for high. A 13 percent reduction therefore receives different labels depending on which code path calculates it. Moving coefficients and thresholds into a shared configuration, or testing against the same fixtures, would prevent that drift.",
+        "Shorter text can also be worse text. The browser fallback removes terms such as detailed and complete, which can alter requested depth. Check that constraints, output formats, language, safety requirements and examples survive rewriting. Show negative savings when the optimized prompt grows instead of forcing the result to look positive. Add explicit handling for empty or whitespace-only prompts across both paths."
+      ]
+    },
+    {
+      "heading": "A practical measurement plan",
+      "paragraphs": [
+        "Start with a small, representative set of prompts in multiple languages and formats. Run each original and optimized prompt against the same model and request settings. Record input and output tokens, elapsed time, actual billed cost where available, and a task-specific quality score. Include the optimization request in end-to-end totals. Repeat enough times to compare distributions, not only one favorable response.",
+        "For self-hosted inference, measure the electricity consumed over the workload using a documented hardware or facility measurement boundary, and report how idle power and shared infrastructure are allocated. For hosted APIs without that telemetry, report energy and emissions as uncertain scenarios rather than measured savings.",
+        "These tests are recommendations, not experiments claimed to have been carried out. The main lesson is simple: a token calculator can explain assumptions and support decisions without pretending that an estimate is an observation. The portfolio's free AI Token Cost Calculator also lets users enter separate input and output rates for their own workload."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "label": "Sustainable Token Analyzer browser analysis engine",
+      "url": "https://github.com/neevlila/Sustainable-Token-Analyzer/blob/d6fd97c27e6cf71081fb5d38bf2ba7dd66dabda3/src/lib/analyzer.ts"
+    },
+    {
+      "label": "Sustainable Token Analyzer serverless function",
+      "url": "https://github.com/neevlila/Sustainable-Token-Analyzer/blob/d6fd97c27e6cf71081fb5d38bf2ba7dd66dabda3/netlify/functions/analyze.ts"
+    },
+    {
+      "label": "Hugging Face Transformers tokenizer documentation",
+      "url": "https://huggingface.co/docs/transformers/main/fast_tokenizers"
+    },
+    {
+      "label": "NVIDIA NIM chat completion usage example",
+      "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/get-started/quickstart"
+    },
+    {
+      "label": "GHG Protocol Scope 2 Guidance, Chapter 6",
+      "url": "https://ghgprotocol.org/sites/default/files/2023-03/Scope%202%20Guidance.pdf"
+    },
+    {
+      "label": "Free AI Token Cost Calculator",
+      "url": "https://neevlila.vercel.app/tools/ai-cost-calculator/"
+    }
+  ]
+}
