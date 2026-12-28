@@ -1,0 +1,76 @@
+{
+  "slug": "llm-provider-fallbacks-python",
+  "title": "Building reliable LLM provider fallbacks in Python: lessons from J.A.R.V.I.S.",
+  "description": "How a sequential model fallback chain handles rate limits, why request deadlines and response validation matter, and what to test before trusting a multi-provider AI service.",
+  "published": "2026-12-28",
+  "category": "AI Engineering",
+  "sections": [
+    {
+      "heading": "Fallback is different from load balancing",
+      "paragraphs": [
+        "When a hosted LLM reaches its quota or stops responding, an application can fail outright or try another configured provider. J.A.R.V.I.S. centralizes this decision in ProviderManager.chat; LLMService delegates to it rather than duplicating the provider logic across call sites.",
+        "The inspected Python implementation tries Gemini first, then up to three Groq models, then NVIDIA NIM and finally OpenRouter. Providers without configured credentials are skipped. Successful nonempty responses end the chain; exhausting it raises an exception. This is sequential failover, not concurrent load balancing and not a guarantee of availability. The function's docstring describes an older provider order, so the code is the authoritative reference here."
+      ],
+      "code": "Configured providers, in order:\nGemini -> Groq model candidates -> NVIDIA NIM -> OpenRouter"
+    },
+    {
+      "heading": "Treat a rate limit as a signal, not a generic error",
+      "paragraphs": [
+        "The Groq loop proceeds to another candidate when a request receives HTTP 429. Gemini's helper inspects exception text for quota, limit or 429 and exits its retry loop in those cases. Several other failures are swallowed or logged before the chain continues. This allows recovery when another provider is healthy, but loses useful information about the original failure.",
+        "A more explicit policy would distinguish temporary throttling, timeouts, upstream server errors, invalid requests and invalid credentials. Honor Retry-After when supplied; rate limits may apply across several models on the same account. Use approved alternative providers only within their terms and quotas. Bounded backoff with jitter can prevent bursts of callers from repeatedly striking an already overloaded upstream. Do not retry a request that cannot succeed without fixing its input."
+      ]
+    },
+    {
+      "heading": "Set an end-to-end latency budget",
+      "paragraphs": [
+        "The Requests calls in the chat path use timeouts of 12 seconds per Groq candidate, 8 seconds for NVIDIA and 15 seconds for OpenRouter. Three Groq attempts alone could consume roughly 36 seconds if each spent 12 seconds waiting. Adding the later nominal timeout values gives 59 seconds, before Gemini, connection setup and any adapter retry overhead. This is arithmetic from the configuration, not a measured worst-case latency.",
+        "Requests timeouts are not strict wall-clock deadlines for an entire operation. They limit connection and read waits, and the total response can take longer. A production fallback policy should account for a single overall deadline, choose per-attempt budgets from the remaining time, and stop starting new attempts when the budget is spent. Enforce cancellation or a real outer deadline through the runtime where possible."
+      ],
+      "code": "# Illustrative time-budget check, not current implementation\nremaining = deadline - time.monotonic()\nif remaining <= 0:\n    raise TimeoutError('Request budget exhausted')\n# Only begin an attempt if its budget fits the remaining time."
+    },
+    {
+      "heading": "Check the response contract before accepting success",
+      "paragraphs": [
+        "A successful HTTP status is not proof that the generated output satisfies the caller. The Groq path requests JSON output when response_format_json is true; Gemini includes a textual JSON instruction. The inspected NVIDIA and OpenRouter chat payloads do not apply that same JSON format option. The general chat method returns nonempty text without validating its schema.",
+        "For structured tasks, parse the response, validate required fields and types, and only then return or cache it. If a candidate fails validation, retry or fall back according to a bounded policy. A fallback model may have a different context limit, safety behavior or supported output format. Maintain a capability list and skip providers that cannot meet the request contract. Track provider and model provenance rather than presenting every result as equivalent."
+      ]
+    },
+    {
+      "heading": "Cache carefully and reuse network connections",
+      "paragraphs": [
+        "ProviderManager uses a shared Requests session with an HTTP adapter and builds cache keys from serialized inputs. The chat key includes the system prompt, message history, user prompt and JSON-format flag. Successful responses are stored in a process-local dictionary. This can avoid a repeated remote call when the exact inputs recur.",
+        "The inspected cache does not show expiration, capacity limits or a provider/model version in that chat key. A bounded cache with a clear expiration policy and appropriate tenant scope would reduce memory growth, staleness and accidental cross-user reuse. Sensitive prompts should have an explicit caching policy; a hash key does not encrypt the stored response. Connection pooling is useful for reusing connections, but it is not itself a rate limiter or a concurrency policy."
+      ]
+    },
+    {
+      "heading": "Test failures without using paid API calls",
+      "paragraphs": [
+        "A useful regression suite can mock the Gemini helper and HTTP session instead of calling live providers. Simulate a primary response, HTTP 429 followed by a valid fallback, a malformed JSON result, missing credentials, a timeout, and total exhaustion. Assert the order and number of calls, the returned result, cache behavior and a predictable terminal error. Add a test in which the remaining time is insufficient for another attempt.",
+        "For operational metrics, record sanitized failure categories, provider selection, attempt counts and latency; avoid logging API keys and private prompt text. Compare the median and high-percentile response times before and after changing the policy, and measure success against the task's actual output requirements. These are proposed checks, not benchmarks or tests claimed to have been executed for this article.",
+        "The design lesson is to make fallback an explicit reliability policy rather than a collection of catch-all exceptions. A good system knows when to try another service, when to reject a result, and when to stop."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "label": "J.A.R.V.I.S. provider manager (inspected revision)",
+      "url": "https://github.com/neevlila/jarvis/blob/db71ef44b5c8e7863d64eaa0118eb3e274a1a240/providers/provider_manager.py"
+    },
+    {
+      "label": "J.A.R.V.I.S. LLM service delegation",
+      "url": "https://github.com/neevlila/jarvis/blob/db71ef44b5c8e7863d64eaa0118eb3e274a1a240/llm_service.py"
+    },
+    {
+      "label": "Requests advanced usage: sessions and timeouts",
+      "url": "https://requests.readthedocs.io/en/stable/user/advanced/"
+    },
+    {
+      "label": "HTTP 429 and Retry-After",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+    },
+    {
+      "label": "HTTP Retry-After header",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After"
+    }
+  ]
+}
