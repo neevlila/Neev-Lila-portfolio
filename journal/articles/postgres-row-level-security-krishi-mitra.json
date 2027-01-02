@@ -1,0 +1,79 @@
+{
+  "slug": "postgres-row-level-security-krishi-mitra",
+  "title": "Securing multi-user applications with PostgreSQL Row Level Security: lessons from Krishi Mitra",
+  "description": "How Supabase RLS can isolate farm records, enforce parent-child ownership, and protect private crop images in a multi-user application.",
+  "published": "2027-01-02",
+  "category": "Database Engineering",
+  "sections": [
+    {
+      "heading": "Authentication does not establish ownership",
+      "paragraphs": [
+        "A farming application can store records belonging to many people in the same database. Signing in proves an identity; it does not establish that this identity is entitled to read or change a particular farm. Filtering the dashboard by user ID helps the interface display relevant information, but cannot replace authorization in the database.",
+        "Krishi Mitra's version-controlled SQL migrations provide a practical example. They enable PostgreSQL Row Level Security (RLS) on farms, crop records and other user-owned tables. This article examines the migration files at a pinned repository revision. It does not claim that these migrations are fully applied to the hosted database or that a live security assessment has been performed."
+      ]
+    },
+    {
+      "heading": "Enforce the rule on the table itself",
+      "paragraphs": [
+        "The farms table includes a required user_id referencing auth.users, and the migration enables RLS. Its read and delete policies restrict rows to an authenticated user whose ID matches the owner. Its insert policy checks the ownership of the proposed row. The foreign key establishes that an owner exists; the policy establishes who may act on that owner's rows.",
+        "The simplified SELECT policy below illustrates the same ownership rule using the scalar subquery form recommended in Supabase documentation. With the appropriate table privileges, a query need not rely on a client-supplied user filter to enforce isolation. Separate role grants remain necessary: Supabase changed its defaults for Data API exposure, so do not assume that every newly created table is reachable by the authenticated role."
+      ],
+      "code": "-- Illustrative SELECT policy for a fresh schema\nALTER TABLE public.farms ENABLE ROW LEVEL SECURITY;\n\nCREATE POLICY own_farm_read ON public.farms\n  FOR SELECT TO authenticated\n  USING ((SELECT auth.uid()) = user_id);"
+    },
+    {
+      "heading": "Check both sides of an update",
+      "paragraphs": [
+        "A policy for an existing row and a policy for the proposed replacement row answer different questions. USING determines which existing records an operation may target. WITH CHECK determines whether a new row, including an updated row, remains within the permitted scope.",
+        "The repository's farm UPDATE policy uses an ownership predicate without a separate WITH CHECK expression. PostgreSQL uses that predicate for both checks when no WITH CHECK is supplied in this kind of policy. Writing both clauses explicitly in a new or reviewed migration makes the invariant easier to understand. A corresponding SELECT policy is also needed for normal update operations through Supabase."
+      ],
+      "code": "-- Illustrative explicit UPDATE policy, not a new migration\nCREATE POLICY own_farm_update ON public.farms\n  FOR UPDATE TO authenticated\n  USING ((SELECT auth.uid()) = user_id)\n  WITH CHECK ((SELECT auth.uid()) = user_id);"
+    },
+    {
+      "heading": "Inherit ownership from a parent record",
+      "paragraphs": [
+        "Krishi Mitra's farm_crops table references farms through a required farm_id. It does not need a redundant user_id column to express ownership. The migration's crop policies use an EXISTS subquery to determine whether the parent farm belongs to the current user. The read, insert, update and delete operations are all scoped by this relationship.",
+        "This avoids maintaining two potentially inconsistent owner identifiers. The foreign key prevents orphan records, while the policy decides whether the referenced farm is an authorized parent. When testing updates, include a change of parent as well as a change of ordinary crop fields. A foreign key by itself would not establish permission to move a crop between owners.",
+        "The migration also adds indexes on farms.user_id and farm_crops.farm_id. These are sensible starting points for ownership filters and joins. Verify actual plans and workloads before claiming a performance improvement."
+      ],
+      "code": "-- Ownership predicate adapted from the migration\nEXISTS (\n  SELECT 1 FROM public.farms f\n  WHERE f.id = farm_crops.farm_id\n    AND f.user_id = (SELECT auth.uid())\n)"
+    },
+    {
+      "heading": "Protect uploaded images separately",
+      "paragraphs": [
+        "Database row restrictions and object storage access are separate. Krishi Mitra's initial migration created a crop-images bucket; the later security migration makes it private and replaces its broad read policy with an authenticated ownership check on the first folder component of the object name.",
+        "A private bucket should use access-controlled downloads or short-lived signed URLs, rather than assuming a public file URL becomes private because the referencing database row is protected. Signed links themselves grant access until expiry. Keep object naming, uploads, downloads and deletion consistent with the ownership model. Consider file type and size restrictions separately.",
+        "Review other exposed tables, views, and privileged database functions against their intended audience, and never give a browser a service-role or secret key that can bypass policies. Do not use RLS on one table as proof that the entire application is secure."
+      ]
+    },
+    {
+      "heading": "Verify the boundary with two test users",
+      "paragraphs": [
+        "A useful authorization regression test uses an isolated Supabase instance or dedicated test project and creates synthetic users A and B, each with a farm, crop and image. Exercise the normal authenticated client, not an administrator connection that bypasses RLS. Confirm A can read and update A's allowed records, B cannot read or change them, and a signed-out client cannot retrieve private records. Test inserts with mismatched ownership, changing a crop to another owner's farm, deleting authorized records, and file access after sign-out.",
+        "Inspect both returned rows and database state: a forbidden SELECT or UPDATE can return no matching rows rather than a permission error. Check role grants, enabled policies and any privileged functions alongside those behavioral tests. Verify migration application before claiming production protection. These are proposed tests; no live user data was accessed and no test execution or security certification is claimed.",
+        "The transferable lesson is to define ownership once, enforce it at the database boundary, and test every operation as the intended user. The interface can make access convenient, but it should never be the only thing deciding who has it."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "label": "Krishi Mitra farm model and storage security migration",
+      "url": "https://github.com/neevlila/krishi-mitra/blob/6c085cc4709e2da6bb414ecfadd1a61d5a9829ea/supabase/migrations/20260815000000_security_and_farm_model.sql"
+    },
+    {
+      "label": "Krishi Mitra initial database migration",
+      "url": "https://github.com/neevlila/krishi-mitra/blob/6c085cc4709e2da6bb414ecfadd1a61d5a9829ea/supabase/migrations/20251010131747_726c92bc-84eb-4894-a5f8-61be3502d117.sql"
+    },
+    {
+      "label": "Supabase Row Level Security",
+      "url": "https://supabase.com/docs/guides/database/postgres/row-level-security"
+    },
+    {
+      "label": "Supabase Storage bucket access model",
+      "url": "https://supabase.com/docs/guides/storage/buckets/fundamentals"
+    },
+    {
+      "label": "Supabase Data API exposure changelog",
+      "url": "https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically"
+    }
+  ]
+}
